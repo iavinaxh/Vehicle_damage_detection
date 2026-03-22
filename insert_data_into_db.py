@@ -5,7 +5,7 @@ from mysql.connector import Error
 
 configuration = config.mysql_credentials
 
-# Loading the json file (car_parts_prices.json)
+
 with open('car_parts_prices.json', 'r') as file:
     car_parts_prices = json.load(file)
 
@@ -16,7 +16,7 @@ try:
         
         cursor = connection.cursor()
 
-        # Loop through car_models dictionary and insert data into database
+    
         for brand, models in car_parts_prices.items():
             for model, parts in models.items():
                 for part, price in parts.items():
@@ -28,7 +28,7 @@ except Error as e:
 
 finally:
     if connection.is_connected():
-        # Commit changes and close connection
+
         cursor.close()
         connection.commit()
         connection.close()

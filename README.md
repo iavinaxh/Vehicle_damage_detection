@@ -92,11 +92,7 @@ The detected parts are highlighted in the image, and the system estimates repair
   
 ### Installation Steps
 
-1. **Clone the Repository**:
-   ```bash
-   git clone https://github.com/sahilkhan-7/accident-damage-detection.git
-   cd accident-damage-detection
-   ```
+```
 
 2. **Install Required Packages**:
    ```bash

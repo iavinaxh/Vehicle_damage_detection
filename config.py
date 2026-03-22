@@ -1,6 +1,6 @@
 mysql_credentials = {
-    'host': 'localhost',
-    'user': 'root',
-    'password' : 'Shashank@2024',
-    'database' : 'vehicle_damage_detection'
+    "host": "localhost",
+    "user": "root",
+    "password": "Avinash#cs22",
+    "database": "vehicle_damage_detection"
 }

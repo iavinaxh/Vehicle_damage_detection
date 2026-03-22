@@ -26,5 +26,3 @@ SELECT * FROM user_info;
 SELECT * FROM car_models;
 SELECT COUNT(*) FROM car_models;
 
--- DROP TABLE user_info;
--- DROP TABLE car_models;

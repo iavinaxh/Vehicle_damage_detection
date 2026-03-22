@@ -42,15 +42,7 @@ def signup():
         car_brand = request.form.get('carBrand')
         model = request.form.get('carModel')
         
-        # print("DATA from form")
-        # print(f"name : {name}")
-        # print(f"email : {email}")
-        # print(f"password : {password}")
-        # print(f"vehicle_id : {vehicle_id}")
-        # print(f"contact_number : {contact_number}")
-        # print(f"address : {address}")
-        # print(f"car_brand : {car_brand}")
-        # print(f"model : {model}")
+
 
         if not all([name, password, email, vehicle_id, contact_number, address, car_brand, model]):
             flash("All fields are required!", "error")
@@ -104,7 +96,7 @@ def login():
                     cursor.execute(query, (email,))
                     result = cursor.fetchone()
                     if result and bcrypt.checkpw(password.encode('utf-8'), result[0].encode('utf-8')):
-                        session['user_email'] = email  # Store user email in session
+                        session['user_email'] = email  
                         flash("Login successful!", "success")
                         return redirect(url_for('dashboard'))
                     else:
@@ -120,13 +112,13 @@ def login():
 
 @app.route('/logout')
 def logout():
-    session.pop('user_email', None)  # Remove user email from session
+    session.pop('user_email', None)  
     flash("You have been logged out.", "info")
     
     return redirect(url_for('login'))
 
 
-# Load YOLO model
+
 model_path = "D:/Vehicle Damage Detection/models/model weights/best.pt"
 model = YOLO(model_path)
 
@@ -144,32 +136,30 @@ def dashboard():
             flash('Invalid file type. Please upload an image.', 'error')
             return render_template('dashboard.html')
         
-        # Save the uploaded image
+        
         image_path = os.path.join('D:/Vehicle Damage Detection/static', 'uploaded_image.jpg')
         print("File uploaded successfully")
         
         file.save(image_path)
-        # print(f"Upload image path : {image_path}")
-        # Make predictions using YOLO
+
         result = model(image_path)
         detected_objects = result[0].boxes
         class_ids = [box.cls.item() for box in detected_objects]
         class_counts = Counter(class_ids)
-        # print(f"Class counts : {class_counts}")
-        # Save the image with detections
+
         detected_image_path = os.path.join('D:/Vehicle Damage Detection/static', 'detected_image.jpg')
         detected_image_path = result[0].save(detected_image_path)
         print(f"Detected image path : {detected_image_path}")
-        # Get the user's email from session
+ 
         user_email = session.get('user_email')
         print(user_email)
         if not user_email:
             flash('You need to log in to get an estimate.', 'error')
             return redirect(url_for('login'))
 
-        # Fetch part prices from the database
+     
         part_prices = get_part_prices(user_email, class_counts)
-        # print(f"Part prices : {part_prices}")
+      
         return render_template('estimate.html', original_image='uploaded_image.jpg', detected_image='detected_image.jpg', part_prices=part_prices)
 
     return render_template('dashboard.html')
@@ -180,7 +170,7 @@ def get_part_prices(email, class_counts):
     if connection:
         try:
             with connection.cursor(dictionary=True) as cursor:
-                # Get user's car brand and model
+               
                 cursor.execute("SELECT car_brand, model FROM user_info WHERE email = %s", (email,))
                 user_data = cursor.fetchone()
                 if not user_data:
@@ -190,23 +180,23 @@ def get_part_prices(email, class_counts):
                 car_brand = user_data['car_brand']
                 car_model = user_data['model']
 
-                # Fetch part prices
+            
                 prices = {}
                 for class_id, count in class_counts.items():
                     part_name = get_part_name_from_id(class_id)
-                    # print(f"Parts name: {part_name}")
+                   
                     if part_name:
                         cursor.execute(
                             "SELECT price FROM car_models WHERE brand = %s AND model = %s AND part = %s",
                             (car_brand, car_model, part_name)
                         )
                         price_data = cursor.fetchone()
-                        # print(f"Price data : {price_data}")
+                       
                         if price_data:
                             price_per_part = price_data['price']
                             total_price = price_per_part * count
                             prices[part_name] = {'count': count, 'price': price_per_part, 'total': total_price}
-                # print(f"Prices : {prices}")
+                
                 return prices
         except connector.Error as e:
             print(f"Error executing query: {e}")
@@ -232,7 +222,7 @@ def view_profile():
     if connection:
         try:
             with connection.cursor(dictionary=True) as cursor:
-                # Fetch current user information
+               
                 cursor.execute("SELECT * FROM user_info WHERE email = %s", (session['user_email'],))
                 user_info = cursor.fetchone()
                 if not user_info:
@@ -259,7 +249,7 @@ def edit_profile():
         try:
             with connection.cursor(dictionary=True) as cursor:
                 if request.method == 'POST':
-                    # Update user information
+                   
                     query = '''
                     UPDATE user_info
                     SET name = %s, email = %s, vehicle_id = %s, contact_number = %s, 
@@ -278,10 +268,10 @@ def edit_profile():
                     ))
                     connection.commit()
                     flash('Profile updated successfully!', 'success')
-                    session['user_email'] = request.form['email']  # Update session if email changed
+                    session['user_email'] = request.form['email']  
                     return redirect(url_for('dashboard'))
 
-                # Fetch current user information
+               
                 cursor.execute("SELECT * FROM user_info WHERE email = %s", (session['user_email'],))
                 user_info = cursor.fetchone()
                 return render_template('edit_profile.html', user_info=user_info)
